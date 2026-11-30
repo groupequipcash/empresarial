@@ -13,8 +13,9 @@ O conteúdo da página é editado em `site.html`. O comando de desenvolvimento e
 
 ## Formulário
 
-O endpoint `POST /api/interesse` grava as solicitações em Postgres (Neon). Configure `DATABASE_URL` no projeto da Vercel e execute `npm run db:migrate` uma vez com essa variável disponível para criar a tabela. Nenhuma credencial deve ser versionada.
+O endpoint `POST /api/interesse` grava as solicitações em Postgres (Neon). A integração da Vercel fornece `DATABASE_URL`, e a tabela é criada automaticamente no primeiro envio válido. `npm run db:migrate` também pode preparar a tabela e seu índice manualmente. Nenhuma credencial deve ser versionada.
 
 ## Publicação
 
 O projeto Vercel `empresarial` está ligado ao repositório `groupequipcash/empresarial`. Um push na branch `main` publica a versão de produção.
+
