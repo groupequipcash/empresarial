@@ -59,12 +59,16 @@ export async function POST(request: Request) {
   const nome = field(body.nome, 100);
   const empresa = field(body.empresa, 120);
   const email = field(body.email, 160).toLowerCase();
-  const telefone = field(body.telefone, 25);
+  const telefoneInformado = field(body.telefone, 15);
+  const digitosTelefone = telefoneInformado.replace(/\D/g, "");
+  const formatoAceito = /^\d{11}$/.test(telefoneInformado)
+    || /^\(\d{2}\) \d{5}-\d{4}$/.test(telefoneInformado);
+  const telefone = `(${digitosTelefone.slice(0, 2)}) ${digitosTelefone.slice(2, 7)}-${digitosTelefone.slice(7)}`;
   const segmento = field(body.segmento, 40);
   const valid = nome.length >= 2 && nome.length <= 100
     && empresa.length >= 2 && empresa.length <= 120
     && email.length <= 160 && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)
-    && telefone.length <= 25 && telefone.replace(/\D/g, "").length >= 10
+    && formatoAceito && /^[1-9]\d9\d{8}$/.test(digitosTelefone)
     && segmentos.has(segmento) && body.consentimento === true;
   if (!valid) {
     return NextResponse.json({ message: "Confira os campos obrigatórios e tente novamente." }, { status: 400 });
@@ -88,4 +92,5 @@ export async function POST(request: Request) {
     return NextResponse.json({ message: "Não foi possível salvar sua solicitação agora. Tente novamente." }, { status: 503 });
   }
 }
+
 
