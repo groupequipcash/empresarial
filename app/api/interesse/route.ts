@@ -4,6 +4,29 @@ import { NextResponse } from "next/server";
 export const runtime = "nodejs";
 
 const segmentos = new Set(["Comércio", "Serviços", "Indústria", "Tecnologia", "Saúde", "Educação", "Outro"]);
+let schemaReady: Promise<void> | undefined;
+
+function ensureSchema(connectionString: string) {
+  schemaReady ??= (async () => {
+    const sql = neon(connectionString);
+    await sql`
+      CREATE TABLE IF NOT EXISTS interesses (
+        id uuid PRIMARY KEY,
+        nome varchar(100) NOT NULL,
+        empresa varchar(120) NOT NULL,
+        email varchar(160) NOT NULL,
+        telefone varchar(25) NOT NULL,
+        segmento varchar(40) NOT NULL,
+        consentimento_em timestamptz NOT NULL,
+        criado_em timestamptz NOT NULL
+      )
+    `;
+  })().catch((error) => {
+    schemaReady = undefined;
+    throw error;
+  });
+  return schemaReady;
+}
 
 function field(value: unknown, max: number) {
   return typeof value === "string" ? value.trim().slice(0, max + 1) : "";
@@ -56,6 +79,7 @@ export async function POST(request: Request) {
   const now = new Date().toISOString();
   try {
     const sql = neon(connectionString);
+    await ensureSchema(connectionString);
     await sql`INSERT INTO interesses (id, nome, empresa, email, telefone, segmento, consentimento_em, criado_em)
       VALUES (${crypto.randomUUID()}, ${nome}, ${empresa}, ${email}, ${telefone}, ${segmento}, ${now}, ${now})`;
     return NextResponse.json({ ok: true }, { status: 201 });
@@ -64,3 +88,4 @@ export async function POST(request: Request) {
     return NextResponse.json({ message: "Não foi possível salvar sua solicitação agora. Tente novamente." }, { status: 503 });
   }
 }
+
